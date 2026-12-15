@@ -38,11 +38,15 @@ npm test
 npm run build
 ~~~
 
+## Развёртывание API через Docker
+
+На сервере с Docker установи Node.js не требуется: скопируй .env.example в .env, задай JWT_SECRET и выполни `docker compose up -d --build`. SQLite хранится в постоянном Docker volume. Открой порт 3001 только через HTTPS reverse proxy и задай CLIENT_ORIGIN для домена клиента.
+
 ## Android APK
 
 Workflow .github/workflows/android.yml создаёт Android-проект Capacitor, собирает debug APK и публикует его как GitHub Actions artifact boardgames-universe-debug-apk. Workflow запускается при push в main, по тегу v* или вручную через Actions → Android APK → Run workflow.
 
-Это debug APK для тестирования, не подписанный release. Для публичного релиза нужно настроить signing secrets и отдельный release workflow.
+Это debug APK для тестирования, не подписанный release. Для сетевого подключения APK добавь GitHub Actions Variables VITE_API_URL и VITE_SOCKET_URL с публичными HTTPS/WSS адресами API. Для публичного релиза нужно настроить signing secrets и отдельный release workflow.
 
 ## Важные ограничения перед публичным запуском
 
