@@ -1,46 +1,61 @@
 # BOARDGAMES UNIVERSE
 
-A free, modular board-game platform. The first milestone establishes a local-first React + TypeScript application and a playable Tic-Tac-Toe game against a deterministic minimax bot.
+Бесплатная платформа настольных игр. Стек: React + TypeScript + Vite, Node/Express API, Socket.IO, SQLite и Android-обёртка Capacitor.
 
-## Requirements
+## Запуск локально
 
-- Node.js 20+
-- npm 10+
+Требуется Node.js 20+.
 
-## Run locally
-
-```bash
+~~~bash
 npm install
+cp .env.example .env
+# Укажи в .env длинный случайный JWT_SECRET
+npm run dev:server
+# В другом терминале:
 npm run dev
-```
+~~~
 
-Open the URL printed by Vite (normally http://localhost:5173).
+Клиент: http://localhost:5173. API: http://localhost:3001/api/health. Vite проксирует /api и /socket.io на локальный сервер.
 
-## Checks
+## Что уже реализовано
 
-```bash
+- Регистрация и вход по email/паролю; пароли хешируются bcrypt.
+- JWT-сессии, SQLite-хранилище пользователей, комнат, друзей и сообщений.
+- Поиск пользователей, заявки в друзья и принятие заявок.
+- Создание комнат и вход по коду.
+- Реальное время через Socket.IO: обновления игры и сообщения в комнатах/личных чатах.
+- Серверная проверка ходов для онлайн-крестиков-ноликов и шахмат.
+- Шахматная доска с легальными ходами через chess.js.
+- Мафия: распределение ролей, ночной выбор мафии, защита доктора, проверка детектива, голосование и определение победителя.
+- Локальные крестики-нолики против минимакс-бота.
+- GitHub Actions для проверок и Android APK.
+
+## Проверки
+
+~~~bash
 npm run typecheck
-npm run build
 npm test
-```
+npm run build
+~~~
 
-## Current scope
+## Android APK
 
-- Responsive dark interface and game catalogue shell.
-- Fully playable local Tic-Tac-Toe.
-- Minimax bot that never loses.
-- No paid APIs, hosted services, secrets, or mandatory accounts.
+Workflow .github/workflows/android.yml создаёт Android-проект Capacitor, собирает debug APK и публикует его как GitHub Actions artifact boardgames-universe-debug-apk. Workflow запускается при push в main, по тегу v* или вручную через Actions → Android APK → Run workflow.
 
-## Architecture direction
+Это debug APK для тестирования, не подписанный release. Для публичного релиза нужно настроить signing secrets и отдельный release workflow.
 
-Game rules live in isolated modules under `src/games`. UI components consume typed game state and actions; future multiplayer must validate every action on the server. Local play remains available without a backend.
+## Важные ограничения перед публичным запуском
 
-## Roadmap
+- Сервер нужно развернуть на хостинге с постоянным диском и поддержкой WebSocket; SQLite-файл не должен теряться при перезапуске.
+- Задай JWT_SECRET и CLIENT_ORIGIN в переменных окружения хостинга. Не публикуй .env.
+- Для нескольких серверных экземпляров потребуется PostgreSQL и общий Socket.IO adapter.
+- Нужны дополнительное нагрузочное тестирование, модерация/жалобы, восстановление пароля и проверка email.
+- Мафия реализует основной игровой цикл; ведущий вручную переключает фазы. Нужны таймеры, готовность игроков и расширенная настройка ролей.
+- APK собирается из web-клиента. Для доступа к онлайн-играм в установленном APK сервер должен быть доступен по публичному HTTPS URL; перед релизом задай VITE_API_URL и VITE_SOCKET_URL либо настрой production endpoint.
 
-1. Platform foundation and local game modules.
-2. Room/session protocol and server-authoritative multiplayer.
-3. Mafia and additional board games.
-4. Accounts, moderation, achievements, and social features.
-5. Accessibility, audio, mobile polish, and deployment documentation.
+## Архитектура
 
-Free hosting limits vary and may change; online multiplayer will require a reachable host that supports persistent WebSocket connections. The app does not depend on a paid provider.
+- src/games — локальные правила игр.
+- src/lib — HTTP API и Socket.IO клиент.
+- server — API, авторизация, SQLite и игровые действия.
+- src/RoomGame.tsx — интерфейс онлайн-комнат.
