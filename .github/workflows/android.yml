@@ -19,7 +19,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: npm install
-      - name: Build web application\n        run: npm run build\n        env:\n          VITE_API_URL: ${{ vars.VITE_API_URL }}\n          VITE_SOCKET_URL: ${{ vars.VITE_SOCKET_URL }}
+      - name: Build web application
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_SOCKET_URL: ${{ vars.VITE_SOCKET_URL }}
       - run: npx cap add android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
