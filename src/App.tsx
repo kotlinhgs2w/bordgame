@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Bot, ChevronDown, CircleHelp, Crown, Gamepad2, Grid2X2, Menu, Search, ShieldCheck, Sparkles, Trophy, Users, X as XIcon } from 'lucide-react';
 import { chooseBotMove, getWinner, type Board, type Mark } from './games/tic-tac-toe';
+import SocialHub from './SocialHub';
 
 type Game = { id: string; name: string; category: string; players: string; description: string; tag: string; tone: string };
 const games: Game[] = [
@@ -77,7 +78,7 @@ export default function App() {
         <div className="game-grid">{filtered.map((game) => <article key={game.id} className={`game-card tone-${game.tone}`}><div className="card-art"><div className="art-symbol">{game.id === 'chess' ? '♞' : game.id === 'tic-tac-toe' ? '×○' : game.id === 'mafia' ? '◈' : game.id === 'connect-four' ? '●' : game.id === 'reversi' ? '◉' : '⌁'}</div><span className={game.id === 'tic-tac-toe' ? 'game-status ready' : 'game-status'}>{game.tag}</span></div><div className="card-body"><div className="card-meta"><span>{game.category}</span><span>{game.players}</span></div><h3>{game.name}</h3><p>{game.description}</p><button className={game.id === 'tic-tac-toe' ? 'card-link available' : 'card-link'} onClick={() => { if (game.id === 'tic-tac-toe') { setActiveGame(game.id); document.getElementById('play')?.scrollIntoView({ behavior: 'smooth' }); } }}>{game.id === 'tic-tac-toe' ? 'Играть сейчас' : 'В планах'} <ArrowUpRight size={16}/></button></div></article>)}</div>
         {filtered.length === 0 && <div className="empty-state"><CircleHelp size={28}/><b>Ничего не найдено</b><span>Попробуй изменить запрос или категорию.</span></div>}
       </section>
-      {activeGame === 'tic-tac-toe' && <TicTacToe/>}
+      <SocialHub/>\n      {activeGame === 'tic-tac-toe' && <TicTacToe/>}
       <section className="about-section" id="about"><div className="about-icon"><Crown size={24}/></div><div><span className="eyebrow">СОЗДАНО ДЛЯ ИГРОКОВ</span><h2>Игра объединяет.</h2><p>BOARDGAMES UNIVERSE — независимый проект, который растёт шаг за шагом. Никаких платных игровых функций: только игры, друзья и честное соревнование.</p></div><div className="about-badge"><Trophy size={18}/><span>Твой следующий<br/>любимый матч</span></div></section>
     </main>
     <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><Grid2X2 size={17}/></span> BOARDGAMES UNIVERSE</a><span>Сделано с любовью к настольным играм.</span><span>© 2026 · Бесплатно для всех</span></footer>
