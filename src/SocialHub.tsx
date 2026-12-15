@@ -13,7 +13,7 @@ export default function SocialHub(){
  const [chatWith,setChatWith]=useState<Friend|null>(null),[message,setMessage]=useState(''),[messages,setMessages]=useState<any[]>([]);
  const [socket,setSocket]=useState<any>(null);
  async function refresh(){const x=await api<{friends:Friend[]}>('/friends');setFriends(x.friends)}
- useEffect(()=>{if(!getToken()||!user)return;api<{user:ApiUser}>('/me').then(x=>setUser(x.user)).catch(()=>{clearSession();setUser(null)});refresh().catch(()=>{});const s=connectRealtime();setSocket(s);s.on('chat:direct-message',(m:any)=>setMessages((old:any[])=>[...old,m]));return()=>s.disconnect()},[user?.id]);
+ useEffect(()=>{if(!getToken()||!user)return;api<{user:ApiUser}>('/me').then(x=>setUser(x.user)).catch(()=>{clearSession();setUser(null)});refresh().catch(()=>{});const s=connectRealtime();setSocket(s);s.on('chat:direct-message',(m:any)=>setMessages((old:any[])=>[...old,m]));return()=>{s.disconnect()}},[user?.id]);
  async function authSubmit(e:FormEvent){e.preventDefault();try{const u=mode==='register'?await register(username,email,password):await login(email,password);setUser(u);setNotice('Аккаунт готов.');await refresh()}catch(e){setNotice(e instanceof Error?e.message:'Ошибка авторизации.')}}
  async function search(){try{const x=await api<{users:Array<{id:string;username:string}>}>('/users?q='+encodeURIComponent(query));setFound(x.users)}catch(e){setNotice(String(e))}}
  async function add(id:string){try{await api('/friends/'+id,{method:'POST'});setNotice('Заявка отправлена.')}catch(e){setNotice(e instanceof Error?e.message:'Ошибка')}}
